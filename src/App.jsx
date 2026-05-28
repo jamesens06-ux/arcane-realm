@@ -17,58 +17,104 @@ import SoundToggle from './components/SoundToggle';
 import UpdateBanner from './components/UpdateBanner';
 import './App.css';
 
+const LEFT_PANELS  = [
+  { id: 'buildings',  icon: '⚒️',  label: 'Build'     },
+  { id: 'upgrades',   icon: '⬆️',  label: 'Upgrades'  },
+  { id: 'artifacts',  icon: '🏺',  label: 'Artifacts' },
+];
+const RIGHT_PANELS = [
+  { id: 'research',     icon: '🔬', label: 'Research'     },
+  { id: 'prestige',     icon: '✨', label: 'Prestige'     },
+  { id: 'achievements', icon: '🏆', label: 'Achievements' },
+];
+
 export default function App() {
   useGameLoop();
   useSoundEvents();
   useAchievements();
 
-  const [midTab,   setMidTab]   = useState('buildings');
-  const [rightTab, setRightTab] = useState('research');
+  const [openPanel, setOpenPanel] = useState(null);
+
+  function toggle(id) {
+    setOpenPanel(prev => prev === id ? null : id);
+  }
+
+  const activeSide = LEFT_PANELS.find(p => p.id === openPanel) ? 'left'
+    : RIGHT_PANELS.find(p => p.id === openPanel) ? 'right' : null;
 
   return (
-    <div className="app">
+    <div className="app" onClick={e => { if (e.target.classList.contains('panel-backdrop')) setOpenPanel(null); }}>
+      <UpdateBanner />
+
+      {/* ── Header ── */}
       <header className="app-header">
-        <div className="app-title"><span>🏰</span><span>Arcane Realm</span></div>
+        <div className="app-title"><span>∞</span><span>Infinity Clicker</span></div>
         <ResourceBar />
         <SoundToggle />
       </header>
 
-      <main className="app-main">
-        <div className="col col-left">
+      {/* ── Main arena ── */}
+      <main className="app-arena">
+
+        {/* Left sidebar buttons */}
+        <nav className="sidebar sidebar-left">
+          {LEFT_PANELS.map(p => (
+            <button
+              key={p.id}
+              className={`sidebar-btn ${openPanel === p.id ? 'sidebar-btn--active' : ''}`}
+              onClick={() => toggle(p.id)}
+              title={p.label}
+            >
+              <span className="sidebar-btn-icon">{p.icon}</span>
+              <span className="sidebar-btn-label">{p.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Center: orb + stats */}
+        <div className="arena-center">
           <ClickOrb />
           <StatsPanel />
         </div>
 
-        <div className="col col-mid">
-          <div className="tab-bar">
-            <button className={`tab-btn ${midTab === 'buildings' ? 'tab-btn--active' : ''}`} onClick={() => setMidTab('buildings')}>⚒️ Build</button>
-            <button className={`tab-btn ${midTab === 'upgrades'  ? 'tab-btn--active' : ''}`} onClick={() => setMidTab('upgrades')}>⬆️ Upgrades</button>
-            <button className={`tab-btn ${midTab === 'artifacts' ? 'tab-btn--active' : ''}`} onClick={() => setMidTab('artifacts')}>🏺 Artifacts</button>
-          </div>
-          {midTab === 'buildings'  && <BuildingShop />}
-          {midTab === 'upgrades'   && <UpgradePanel />}
-          {midTab === 'artifacts'  && <ArtifactPanel />}
-        </div>
+        {/* Right sidebar buttons */}
+        <nav className="sidebar sidebar-right">
+          {RIGHT_PANELS.map(p => (
+            <button
+              key={p.id}
+              className={`sidebar-btn ${openPanel === p.id ? 'sidebar-btn--active' : ''}`}
+              onClick={() => toggle(p.id)}
+              title={p.label}
+            >
+              <span className="sidebar-btn-icon">{p.icon}</span>
+              <span className="sidebar-btn-label">{p.label}</span>
+            </button>
+          ))}
+        </nav>
 
-        <div className="col col-right">
-          <div className="tab-bar">
-            <button className={`tab-btn ${rightTab === 'research'  ? 'tab-btn--active' : ''}`} onClick={() => setRightTab('research')}>🔬 Research</button>
-            <button className={`tab-btn ${rightTab === 'prestige'  ? 'tab-btn--active' : ''}`} onClick={() => setRightTab('prestige')}>✨ Prestige</button>
-            <button className={`tab-btn ${rightTab === 'achievements' ? 'tab-btn--active' : ''}`} onClick={() => setRightTab('achievements')}>🏆</button>
-          </div>
-          {rightTab === 'research'     && <ResearchTree />}
-          {rightTab === 'prestige'     && <PrestigePanel />}
-          {rightTab === 'achievements' && <AchievementsPanel />}
-        </div>
+        {/* Sliding panels */}
+        {openPanel && (
+          <>
+            <div className="panel-backdrop" onClick={() => setOpenPanel(null)} />
+            <div className={`floating-panel floating-panel--${activeSide} floating-panel--open`}>
+              <button className="panel-close" onClick={() => setOpenPanel(null)}>✕</button>
+              {openPanel === 'buildings'    && <BuildingShop />}
+              {openPanel === 'upgrades'     && <UpgradePanel />}
+              {openPanel === 'artifacts'    && <ArtifactPanel />}
+              {openPanel === 'research'     && <ResearchTree />}
+              {openPanel === 'prestige'     && <PrestigePanel />}
+              {openPanel === 'achievements' && <AchievementsPanel />}
+            </div>
+          </>
+        )}
       </main>
 
+      {/* ── Footer ── */}
       <footer className="app-footer">
         <EventLog />
       </footer>
 
-      {/* Toast overlay — always mounted */}
       <AchievementToasts />
-      <UpdateBanner />
     </div>
   );
 }

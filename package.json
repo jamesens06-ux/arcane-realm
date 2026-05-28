@@ -4,7 +4,7 @@
   "description": "Arcane Realm — Fantasy Idle Game",
   "author": "James",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.6",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
     "electron:build": "node scripts/bump-version.cjs && npm run build && electron-builder",
-    "electron:build:win": "node scripts/bump-version.cjs && npm run build && electron-builder --win",
+    "electron:build:win": "node scripts/bump-version.cjs && npm run build && electron-builder --win --publish always",
     "electron:build:mac": "node scripts/bump-version.cjs && npm run build && electron-builder --mac"
   },
   "build": {
@@ -34,7 +34,8 @@
     "publish": {
       "provider": "github",
       "owner": "jamesens06-ux",
-      "repo": "arcane-realm"
+      "repo": "arcane-realm",
+      "releaseType": "release"
     },
     "win": {
       "target": [
@@ -77,6 +78,7 @@
     }
   },
   "dependencies": {
+    "electron-log": "^5.4.4",
     "electron-updater": "^6.8.3",
     "electron-window-state": "^5.0.3",
     "react": "^19.2.6",

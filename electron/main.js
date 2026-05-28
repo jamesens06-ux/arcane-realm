@@ -64,7 +64,7 @@ function createSplash() {
     align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#c8c8e8;
     border:2px solid #2a2a4a;border-radius:12px;box-sizing:border-box">
     <div style="font-size:64px;margin-bottom:12px">🏰</div>
-    <div style="font-size:22px;font-weight:700;letter-spacing:2px;color:#c9a227">ARCANE REALM</div>
+    <div style="font-size:22px;font-weight:700;letter-spacing:2px;color:#c9a227">INFINITY CLICKER</div>
     <div style="font-size:12px;color:#7070a0;margin-top:8px">Loading…</div>
     </body></html>
   `);
@@ -84,7 +84,7 @@ function createWindow() {
     height:   winState.height,
     minWidth:  1100,
     minHeight: 700,
-    title: 'Arcane Realm',
+    title: 'Infinity Clicker',
     icon: path.join(__dirname, '../public/icon.ico'),
     backgroundColor: '#0d0d1a',
     webPreferences: {
@@ -120,7 +120,7 @@ function createWindow() {
       e.preventDefault();
       win.hide();
       tray?.displayBalloon({
-        title: 'Arcane Realm',
+        title: 'Infinity Clicker',
         content: 'Läuft im Hintergrund. Doppelklick auf das Tray-Icon zum Öffnen.',
         iconType: 'none',
       });
@@ -144,7 +144,7 @@ function createTray() {
   const iconPath = path.join(__dirname, '../public/icon.ico');
   const icon = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
   tray = new Tray(icon);
-  tray.setToolTip('Arcane Realm');
+  tray.setToolTip('Infinity Clicker');
 
   const menu = Menu.buildFromTemplate([
     { label: 'Arcane Realm öffnen', click: () => { win?.show(); win?.focus(); } },
@@ -163,11 +163,12 @@ function setupUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 
-  autoUpdater.on('update-available',  (info) => win?.webContents.send('update-available',  info));
-  autoUpdater.on('update-downloaded', (info) => win?.webContents.send('update-downloaded', info));
-  autoUpdater.on('download-progress', (p)    => win?.webContents.send('download-progress', p));
+  autoUpdater.on('update-available',     (info) => { win?.webContents.send('update-available',  info); });
+  autoUpdater.on('update-downloaded',    (info) => { win?.webContents.send('update-downloaded', info); });
+  autoUpdater.on('download-progress',    (p)    => win?.webContents.send('download-progress', p));
+  autoUpdater.on('error',                (err)  => console.error('Updater error:', err));
 
-  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 5000);
+  setTimeout(() => autoUpdater.checkForUpdates().catch(e => console.error('checkForUpdates failed:', e)), 5000);
   setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 60 * 60 * 1000);
 }
 
